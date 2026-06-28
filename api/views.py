@@ -1,8 +1,8 @@
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.views import APIView
-from .serializers import StudentSerializer
-from student.models import Student
+from .serializers import StudentSerializer, CourseSerializer ,StaffListSerializer
+from student.models import Student, Course ,StaffList
 from django.http import Http404
 from rest_framework import generics, mixins,viewsets
 from django.shortcuts import get_object_or_404
@@ -71,6 +71,10 @@ class SingleStudentDetailsMixin(mixins.RetrieveModelMixin,mixins.UpdateModelMixi
 class StudentDetails(generics.ListCreateAPIView):
     queryset = Student.objects.all()
     serializer_class = StudentSerializer
+    filterset_class = StudentFilter  # Add this line to enable filtering using the StudentFilter class
+    filter_backends = [SearchFilter, OrderingFilter]  # Add this line to enable ordering and search
+    ordering_fields = ['student_name', 'course', 'student_id', 'id']  # Add this line to specify ordering fields
+    search_fields = ['student_name', 'course', 'student_id']  # Add this line to specify search fields
 
 class SingleStudentDetails(generics.RetrieveUpdateDestroyAPIView):
     queryset = Student.objects.all()
@@ -140,3 +144,24 @@ class BlogWithCommentsDetailView(generics.RetrieveAPIView):
     queryset = Blog.objects.all()
     serializer_class = BlogWithCommentsSerializer
     lookup_field = 'pk'
+class CourseData(generics.ListCreateAPIView):
+    queryset = Course.objects.all()
+    serializer_class = CourseSerializer
+class CourseDatail(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Course.objects.all()
+    serializer_class = CourseSerializer
+    lookup_field = 'pk'
+class StaffListView(generics.ListCreateAPIView):
+    queryset = StaffList.objects.all()
+    serializer_class = StaffListSerializer
+
+class StaffListDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = StaffList.objects.all()
+    serializer_class = StaffListSerializer
+    lookup_field = 'pk'
+class staffDashboard(APIView):
+    def get(self,request,pk):
+      print(pk)
+      students = Student.objects.filter(course__staff_members__id=pk)
+      serializer = StudentSerializer(students, many=True)
+      return Response(serializer.data,status=status.HTTP_200_OK)
